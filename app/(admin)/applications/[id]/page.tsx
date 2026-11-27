@@ -50,7 +50,12 @@ interface Revealed {
   accountNumber: string | null;
 }
 
-function displayValue(field: FieldDef, value: unknown, revealed: Revealed | null, showSecret: boolean) {
+function displayValue(
+  field: FieldDef,
+  value: unknown,
+  revealed: Revealed | null,
+  showSecret: boolean,
+) {
   if (field.sensitive) {
     if (revealed) return revealed[field.sensitive] || "—";
     return mask(value);
@@ -70,7 +75,12 @@ function displayValue(field: FieldDef, value: unknown, revealed: Revealed | null
       return humanize(value);
     case "url":
       return (
-        <a href={String(value)} target="_blank" rel="noreferrer" className="break-all text-moss hover:underline">
+        <a
+          href={String(value)}
+          target="_blank"
+          rel="noreferrer"
+          className="break-all text-moss hover:underline"
+        >
           {String(value)}
         </a>
       );
@@ -96,7 +106,10 @@ export default function ApplicationDetailPage() {
   const [data, setData] = useState<DetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const [revealed, setRevealed] = useState<Revealed | null>(null);
   const [revealing, setRevealing] = useState(false);
@@ -122,7 +135,9 @@ export default function ApplicationDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const r = await api.get<DetailResponse>(`/applications/${encodeURIComponent(id)}`);
+      const r = await api.get<DetailResponse>(
+        `/applications/${encodeURIComponent(id)}`,
+      );
       setData(r);
       setNewStatus(r.application.status);
     } catch (err) {
@@ -143,7 +158,9 @@ export default function ApplicationDetailPage() {
     if (!app) return;
     const f: Record<string, string> = {};
     for (const g of FIELD_GROUPS)
-      for (const field of g.fields) if (field.patch) f[field.patch] = initialFormValue(field, app[field.key]);
+      for (const field of g.fields)
+        if (field.patch)
+          f[field.patch] = initialFormValue(field, app[field.key]);
     setForm(f);
     setEditing(true);
     setNotice(null);
@@ -157,7 +174,8 @@ export default function ApplicationDetailPage() {
         if (!field.patch) continue;
         const v = form[field.patch]?.trim() ?? "";
         if (v === "") continue; // backend ignores blanks; can't clear a field
-        if (v !== initialFormValue(field, app[field.key])) body[field.patch] = v;
+        if (v !== initialFormValue(field, app[field.key]))
+          body[field.patch] = v;
       }
     if (!Object.keys(body).length) {
       setEditing(false);
@@ -180,9 +198,14 @@ export default function ApplicationDetailPage() {
   async function saveStatus() {
     setStatusSaving(true);
     try {
-      await api.patch(`/applications/${encodeURIComponent(id)}`, { status: newStatus });
+      await api.patch(`/applications/${encodeURIComponent(id)}`, {
+        status: newStatus,
+      });
       setConfirmStatus(false);
-      setNotice({ tone: "success", text: `Status set to ${statusLabel(newStatus)}. The applicant has been emailed.` });
+      setNotice({
+        tone: "success",
+        text: `Status set to ${statusLabel(newStatus)}. The applicant has been emailed.`,
+      });
       await load();
     } catch (err) {
       setConfirmStatus(false);
@@ -195,8 +218,14 @@ export default function ApplicationDetailPage() {
   async function reveal() {
     setRevealing(true);
     try {
-      const r = await api.post<Revealed>(`/applications/${encodeURIComponent(id)}/reveal-sensitive`);
-      setRevealed({ ssn: r.ssn, driverLicense: r.driverLicense, accountNumber: r.accountNumber });
+      const r = await api.post<Revealed>(
+        `/applications/${encodeURIComponent(id)}/reveal-sensitive`,
+      );
+      setRevealed({
+        ssn: r.ssn,
+        driverLicense: r.driverLicense,
+        accountNumber: r.accountNumber,
+      });
       load(); // refresh audit log (reveal is recorded)
     } catch (err) {
       setNotice({ tone: "error", text: errorMessage(err) });
@@ -242,7 +271,9 @@ export default function ApplicationDetailPage() {
     }
     setBvSaving(true);
     try {
-      await api.patch(`/applications/${encodeURIComponent(id)}`, { bankVerification: body });
+      await api.patch(`/applications/${encodeURIComponent(id)}`, {
+        bankVerification: body,
+      });
       setBvEditing(false);
       setNotice({ tone: "success", text: "Bank verification updated." });
       await load();
@@ -271,7 +302,10 @@ export default function ApplicationDetailPage() {
       <>
         <BackLink />
         <Card>
-          <ErrorBlock message={error ?? "Application not found"} onRetry={load} />
+          <ErrorBlock
+            message={error ?? "Application not found"}
+            onRetry={load}
+          />
         </Card>
       </>
     );
@@ -292,7 +326,9 @@ export default function ApplicationDetailPage() {
         actions={
           <>
             <a
-              href={buildUrl(`/applications/${encodeURIComponent(app.application_id)}/download-loan-agreement`)}
+              href={buildUrl(
+                `/applications/${encodeURIComponent(app.application_id)}/download-loan-agreement`,
+              )}
               className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2 text-sm font-medium hover:bg-cream"
             >
               <FileDown className="h-4 w-4" /> Loan agreement
@@ -307,13 +343,17 @@ export default function ApplicationDetailPage() {
                 <EyeOff className="h-4 w-4" /> Hide sensitive
               </Button>
             )}
-            {canEdit && !editing && (
+            {/* {canEdit && !editing && (
               <Button onClick={startEdit}>
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
-            )}
+            )} */}
             {isAdmin && (
-              <Button variant="ghost" className="text-coral-dark" onClick={() => setConfirmDelete(true)}>
+              <Button
+                variant="ghost"
+                className="text-coral-dark"
+                onClick={() => setConfirmDelete(true)}
+              >
                 <Trash2 className="h-4 w-4" /> Delete
               </Button>
             )}
@@ -328,7 +368,10 @@ export default function ApplicationDetailPage() {
       )}
       {revealed && (
         <div className="mb-4">
-          <Alert tone="error">Sensitive data is visible. This reveal was recorded in the audit log.</Alert>
+          <Alert tone="error">
+            Sensitive data is visible. This reveal was recorded in the audit
+            log.
+          </Alert>
         </div>
       )}
 
@@ -337,7 +380,8 @@ export default function ApplicationDetailPage() {
           {editing && (
             <Card className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-moss/30 bg-lime/20 px-5 py-3 lg:top-4">
               <p className="text-sm text-ink">
-                Editing. Blank fields are left unchanged. SSN, license and account numbers only change if you type a new value.
+                Editing. Blank fields are left unchanged. SSN, license and
+                account numbers only change if you type a new value.
               </p>
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setEditing(false)}>
@@ -360,7 +404,11 @@ export default function ApplicationDetailPage() {
                       className="inline-flex items-center gap-1 text-xs text-ink-soft hover:text-ink"
                       onClick={() => setShowSecrets((s) => !s)}
                     >
-                      {showSecrets ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showSecrets ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
                       Routing number
                     </button>
                   ) : undefined
@@ -373,13 +421,22 @@ export default function ApplicationDetailPage() {
                       key={field.key}
                       field={field}
                       value={form[field.patch] ?? ""}
-                      onChange={(v) => setForm((f) => ({ ...f, [field.patch!]: v }))}
+                      onChange={(v) =>
+                        setForm((f) => ({ ...f, [field.patch!]: v }))
+                      }
                     />
                   ) : (
                     <div key={field.key} className="min-w-0">
-                      <dt className="text-xs font-medium text-ink-soft">{field.label}</dt>
+                      <dt className="text-xs font-medium text-ink-soft">
+                        {field.label}
+                      </dt>
                       <dd className="mt-0.5 break-words text-sm text-ink">
-                        {displayValue(field, app[field.key], revealed, showSecrets)}
+                        {displayValue(
+                          field,
+                          app[field.key],
+                          revealed,
+                          showSecrets,
+                        )}
                       </dd>
                     </div>
                   ),
@@ -391,12 +448,19 @@ export default function ApplicationDetailPage() {
 
         <aside className="space-y-6">
           <Card>
-            <CardHeader title="Status" subtitle="Changing status emails the applicant." />
+            <CardHeader
+              title="Status"
+              subtitle="Changing status emails the applicant."
+            />
             <div className="space-y-3 p-5">
               <Badge value={app.status} />
               {canEdit && (
                 <>
-                  <select className={inputClass} value={newStatus} onChange={(e) => setNewStatus(e.target.value)}>
+                  <select
+                    className={inputClass}
+                    value={newStatus}
+                    onChange={(e) => setNewStatus(e.target.value)}
+                  >
                     {APPLICATION_STATUSES.map((s) => (
                       <option key={s} value={s}>
                         {statusLabel(s)}
@@ -420,39 +484,102 @@ export default function ApplicationDetailPage() {
               title="Bank verification"
               action={
                 bv && canEdit && !bvEditing ? (
-                  <button className="text-xs font-medium text-moss hover:underline" onClick={startBvEdit}>
+                  <button
+                    className="text-xs font-medium text-moss hover:underline"
+                    onClick={startBvEdit}
+                  >
                     Edit
                   </button>
                 ) : undefined
               }
             />
             {!bv ? (
-              <p className="p-5 text-sm text-ink-soft">No bank verification submitted yet.</p>
+              <p className="p-5 text-sm text-ink-soft">
+                No bank verification submitted yet.
+              </p>
             ) : bvEditing ? (
               <div className="space-y-3 p-5">
                 <Field label="Full name">
-                  <input className={inputClass} value={bvForm.full_name} onChange={(e) => setBvForm((f) => ({ ...f, full_name: e.target.value }))} />
+                  <input
+                    className={inputClass}
+                    value={bvForm.full_name}
+                    onChange={(e) =>
+                      setBvForm((f) => ({ ...f, full_name: e.target.value }))
+                    }
+                  />
                 </Field>
                 <Field label="Email">
-                  <input type="email" className={inputClass} value={bvForm.email} onChange={(e) => setBvForm((f) => ({ ...f, email: e.target.value }))} />
+                  <input
+                    type="email"
+                    className={inputClass}
+                    value={bvForm.email}
+                    onChange={(e) =>
+                      setBvForm((f) => ({ ...f, email: e.target.value }))
+                    }
+                  />
                 </Field>
                 <Field label="Bank">
-                  <input className={inputClass} value={bvForm.bank_name} onChange={(e) => setBvForm((f) => ({ ...f, bank_name: e.target.value }))} />
+                  <input
+                    className={inputClass}
+                    value={bvForm.bank_name}
+                    onChange={(e) =>
+                      setBvForm((f) => ({ ...f, bank_name: e.target.value }))
+                    }
+                  />
                 </Field>
                 <Field label="Account type">
-                  <select className={inputClass} value={bvForm.account_type} onChange={(e) => setBvForm((f) => ({ ...f, account_type: e.target.value }))}>
+                  <select
+                    className={inputClass}
+                    value={bvForm.account_type}
+                    onChange={(e) =>
+                      setBvForm((f) => ({ ...f, account_type: e.target.value }))
+                    }
+                  >
                     <option value="checking">Checking</option>
                     <option value="savings">Savings</option>
                   </select>
                 </Field>
-                <Field label="Online banking username" hint="Leave blank to keep current">
-                  <input className={inputClass} value={bvForm.online_banking_username} onChange={(e) => setBvForm((f) => ({ ...f, online_banking_username: e.target.value }))} />
+                <Field
+                  label="Online banking username"
+                  hint="Leave blank to keep current"
+                >
+                  <input
+                    className={inputClass}
+                    value={bvForm.online_banking_username}
+                    onChange={(e) =>
+                      setBvForm((f) => ({
+                        ...f,
+                        online_banking_username: e.target.value,
+                      }))
+                    }
+                  />
                 </Field>
-                <Field label="Online banking password" hint="Leave blank to keep current">
-                  <input className={inputClass} value={bvForm.online_banking_password} onChange={(e) => setBvForm((f) => ({ ...f, online_banking_password: e.target.value }))} />
+                <Field
+                  label="Online banking password"
+                  hint="Leave blank to keep current"
+                >
+                  <input
+                    className={inputClass}
+                    value={bvForm.online_banking_password}
+                    onChange={(e) =>
+                      setBvForm((f) => ({
+                        ...f,
+                        online_banking_password: e.target.value,
+                      }))
+                    }
+                  />
                 </Field>
                 <Field label="Verification status">
-                  <select className={inputClass} value={bvForm.verification_status} onChange={(e) => setBvForm((f) => ({ ...f, verification_status: e.target.value }))}>
+                  <select
+                    className={inputClass}
+                    value={bvForm.verification_status}
+                    onChange={(e) =>
+                      setBvForm((f) => ({
+                        ...f,
+                        verification_status: e.target.value,
+                      }))
+                    }
+                  >
                     {VERIFICATION_STATUSES.map((s) => (
                       <option key={s} value={s}>
                         {humanize(s)}
@@ -461,7 +588,10 @@ export default function ApplicationDetailPage() {
                   </select>
                 </Field>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="secondary" onClick={() => setBvEditing(false)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setBvEditing(false)}
+                  >
                     Cancel
                   </Button>
                   <Button onClick={saveBv} loading={bvSaving}>
@@ -472,7 +602,10 @@ export default function ApplicationDetailPage() {
             ) : (
               <dl className="space-y-3 p-5 text-sm">
                 <Row label="Status">
-                  <Badge value={bv.verification_status} label={humanize(bv.verification_status)} />
+                  <Badge
+                    value={bv.verification_status}
+                    label={humanize(bv.verification_status)}
+                  />
                 </Row>
                 <Row label="Name">{bv.full_name || "—"}</Row>
                 <Row label="Email">{bv.email || "—"}</Row>
@@ -481,14 +614,24 @@ export default function ApplicationDetailPage() {
                 <Row label="Username">{bv.online_banking_username || "—"}</Row>
                 <Row label="Password">
                   <span className="inline-flex items-center gap-2">
-                    {bv.online_banking_password ? (showBvPassword ? bv.online_banking_password : "••••••••") : "—"}
+                    {bv.online_banking_password
+                      ? showBvPassword
+                        ? bv.online_banking_password
+                        : "••••••••"
+                      : "—"}
                     {bv.online_banking_password && (
                       <button
                         className="text-ink-soft hover:text-ink"
                         onClick={() => setShowBvPassword((s) => !s)}
-                        aria-label={showBvPassword ? "Hide password" : "Show password"}
+                        aria-label={
+                          showBvPassword ? "Hide password" : "Show password"
+                        }
                       >
-                        {showBvPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        {showBvPassword ? (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        ) : (
+                          <Eye className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     )}
                   </span>
@@ -499,14 +642,19 @@ export default function ApplicationDetailPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Activity" subtitle={`${data.auditLog.length} event${data.auditLog.length === 1 ? "" : "s"}`} />
+            <CardHeader
+              title="Activity"
+              subtitle={`${data.auditLog.length} event${data.auditLog.length === 1 ? "" : "s"}`}
+            />
             {data.auditLog.length === 0 ? (
               <p className="p-5 text-sm text-ink-soft">No activity recorded.</p>
             ) : (
               <ol className="max-h-[480px] space-y-4 overflow-y-auto p-5">
                 {data.auditLog.map((entry) => (
                   <li key={entry.id} className="border-l-2 border-line pl-3">
-                    <p className="text-sm font-medium text-ink">{humanize(entry.action.toLowerCase())}</p>
+                    <p className="text-sm font-medium text-ink">
+                      {humanize(entry.action.toLowerCase())}
+                    </p>
                     <p className="text-xs text-ink-soft">
                       {entry.performed_by} · {dateTime(entry.created_at)}
                     </p>
@@ -527,7 +675,8 @@ export default function ApplicationDetailPage() {
         message={
           <>
             Change status from <strong>{statusLabel(app.status)}</strong> to{" "}
-            <strong>{statusLabel(newStatus)}</strong>. The applicant will get a status email.
+            <strong>{statusLabel(newStatus)}</strong>. The applicant will get a
+            status email.
           </>
         }
         confirmLabel="Update status"
@@ -540,7 +689,8 @@ export default function ApplicationDetailPage() {
         title="Delete application?"
         message={
           <>
-            This permanently deletes application <strong>#{app.application_id}</strong> for {app.first_name}{" "}
+            This permanently deletes application{" "}
+            <strong>#{app.application_id}</strong> for {app.first_name}{" "}
             {app.last_name}. This cannot be undone.
           </>
         }
@@ -565,7 +715,13 @@ function BackLink() {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-ink-soft">{label}</dt>
@@ -579,7 +735,11 @@ function AuditDetails({ details }: { details: Record<string, unknown> }) {
     const text = typeof v === "object" ? JSON.stringify(v) : String(v);
     return `${humanize(k)}: ${text}`;
   });
-  return <p className="mt-1 break-words text-xs text-stone-500">{parts.join(" · ")}</p>;
+  return (
+    <p className="mt-1 break-words text-xs text-stone-500">
+      {parts.join(" · ")}
+    </p>
+  );
 }
 
 function EditField({
@@ -595,8 +755,14 @@ function EditField({
   return (
     <Field label={field.label}>
       {field.type === "select" ? (
-        <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
-          {!field.options?.includes(value) && <option value={value}>{value ? humanize(value) : "—"}</option>}
+        <select
+          className={inputClass}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {!field.options?.includes(value) && (
+            <option value={value}>{value ? humanize(value) : "—"}</option>
+          )}
           {field.options?.map((o) => (
             <option key={o} value={o}>
               {humanize(o)}
