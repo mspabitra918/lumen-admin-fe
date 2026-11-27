@@ -18,8 +18,13 @@ import type { Role } from "@/lib/types";
 import { humanize } from "@/lib/format";
 import { cx, LoadingBlock } from "./ui";
 
-const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: Role[] }[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+const NAV: {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  roles?: Role[];
+}[] = [
+  // { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: FileText },
   { href: "/messages", label: "Messages", icon: Mail },
   { href: "/users", label: "Team", icon: Users, roles: ["admin"] },
@@ -33,7 +38,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!loading && !user)
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, user, router, pathname]);
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -46,25 +52,28 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 px-3">
-      {NAV.filter((n) => !n.roles || can(...n.roles)).map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          className={cx(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-            isActive(href)
-              ? "bg-white/10 text-white"
-              : "text-sage hover:bg-white/5 hover:text-white",
-          )}
-        >
-          <Icon className="h-4 w-4" />
-          {label}
-        </Link>
-      ))}
+      {NAV.filter((n) => !n.roles || can(...n.roles)).map(
+        ({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={cx(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+              isActive(href)
+                ? "bg-white/10 text-white"
+                : "text-sage hover:bg-white/5 hover:text-white",
+            )}
+          >
+            <Icon className="h-4 w-4" />
+            {label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 
@@ -99,11 +108,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen lg:pl-60">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 hidden w-60 lg:block">
+        {sidebar}
+      </aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink/50" onClick={() => setMenuOpen(false)} />
+          <div
+            className="absolute inset-0 bg-ink/50"
+            onClick={() => setMenuOpen(false)}
+          />
           <aside className="absolute inset-y-0 left-0 w-60">{sidebar}</aside>
         </div>
       )}
@@ -116,7 +130,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <span className="w-5" />
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {children}
+      </main>
     </div>
   );
 }
